@@ -208,43 +208,62 @@ summary::-webkit-details-marker{display:none}
 }
 .admin .ops{flex-wrap:wrap}.admin .ops .share{background:#126445;color:white}@media(max-width:700px){.admin .ops .share{flex-basis:100%}}</style>
 <header><img src="logo.png" alt="REINO"><em>Propósito - Excelência - Confiança</em><button id=panel aria-label="Painel"></button></header>
-<div style="text-align:center;font-size:12px;padding:8px;background:#f4e7cb;color:#513914">Prévia da REINO · Use apenas dados fictícios</div><main id=app></main>
-<dialog id=login><form id=access style="padding:0;border:none;box-shadow:none"><h2>Painel da Reino</h2><label>Código de acesso<input id=pin type=password inputmode=numeric required></label><p id=warning></p><div class=row><button type=button class=secondary onclick="login.close()">Cancelar</button><button>Entrar</button></div></form></dialog>
-<script src="segmento.js"></script><script src=icons.js></script><script>
+<main id=app></main>
+<dialog id=login><form id=access style="padding:0;border:none;box-shadow:none"><h2>Painel da REINO</h2><label>E-mail administrativo<input id=email type=email autocomplete=email required></label><p id=warning role=status></p><div class=row><button type=button class=secondary onclick="login.close()">Cancelar</button><button id=enter>Receber link</button></div></form></dialog>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script><script src="segmento.js"></script><script src=icons.js></script><script>
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">'+icons[k].map(([t,a])=>'<'+t+' '+Object.entries(a).map(([n,v])=>n+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'
 const pix='<svg viewBox="0 0 32 32" fill="currentColor">'+[0,90,180,270].map(a=>'<path transform="rotate('+a+' 16 16)" d="M8 7L13 2Q16 -1 19 2L24 7H22Q21 7 20 8L16 12 12 8Q11 7 10 7Z"/>').join('')+'<path d="M2 13L7 9H10L15 14Q16 15 17 14L22 9H25L30 13Q33 16 30 19L25 23H22L17 18Q16 17 15 18L10 23H7L2 19Q-1 16 2 13"/></svg>'
 const $=s=>document.querySelector(s),money=v=>(v/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),num=v=>(v/100).toFixed(2).replace('.',','),cents=s=>/^\d+(?:[,.]\d{1,2})?$/.test(s)?Math.round(Number(s.replace(',','.'))*100):0
+firebase.initializeApp({"projectId": "reino-pedidos-7d82c", "appId": "1:531322211298:web:aae5da16b1b6ed907187bb", "storageBucket": "reino-pedidos-7d82c.firebasestorage.app", "apiKey": "AIzaSyCfVG7WrouMLvQ0jCRnMasr-GaEI662L5w", "authDomain": "reino-pedidos-7d82c.firebaseapp.com", "messagingSenderId": "531322211298", "projectNumber": "531322211298", "version": "2"})
+const db=firebase.firestore(),auth=firebase.auth(),collection=db.collection('pedidos')
+let unsubscribe=()=>{}
+function decode(doc){
+ const d=doc.data(),items=JSON.parse(d.items),parts=JSON.parse(d.parts)
+ if(!Array.isArray(items)||!items.length||!items.every(x=>typeof x.produto==='string'&&Number.isSafeInteger(x.quantidade)&&x.quantidade>0)||!Array.isArray(parts)||!parts.length||parts.length>100||!parts.every(p=>Number.isSafeInteger(p.v)&&p.v>0&&typeof p.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(p.d))||parts.reduce((s,p)=>s+p.v,0)!==d.total)throw Error('Pedido inválido')
+ return {...d,id:Number(doc.id),rev:d.rev||0,created:d.created?.toMillis()||Date.now(),items:items.map(x=>({produto:x.produto,quantidade:x.quantidade,segmento:d.rev&&typeof x.segmento==='string'?x.segmento:segmentoDe(x.produto)})),parts:parts.map(({v,d:date},i)=>({v,d:date,paid:!!d.pagos?.[i]}))}
+}
+function rowsOf(snapshot){
+ return snapshot.docs.flatMap(doc=>{try{return [decode(doc)]}catch{return []}}).sort((a,b)=>b.created-a.created)
+}
+const request=async(path,{order,id,i,value})=>{
+ if(path==='/pedido'){
+ const n=100000000000+Number(crypto.getRandomValues(new BigUint64Array(1))[0]%900000000000n)
+ await collection.doc(String(n)).set({...order,items:JSON.stringify(order.items),parts:JSON.stringify(order.parts),created:firebase.firestore.FieldValue.serverTimestamp()})
+ return n
+ }
+ if(path!=='/listar'){
+ const ref=collection.doc(String(id)),rev=order?.rev??orders.find(x=>x.id===id).rev
+ await db.runTransaction(async tx=>{
+ const old=decode(await tx.get(ref))
+ if(old.rev!==rev)throw Error('409')
+ const fields={rev:rev+1}
+ if(path==='/editar'){
+ Object.assign(fields,order,{items:JSON.stringify(order.items),parts:JSON.stringify(order.parts),rev:rev+1})
+ }else if(i===-1)fields.delivered=value
+ else fields.pagos={...old.pagos,[i]:value}
+ tx.update(ref,fields)
+ })
+ }
+ return rowsOf(await collection.get({source:'server'}))
+}
 function shareOrder(id){
  const o=orders.find(x=>x.id===id)
  const msg=['*REINO • Pedido #'+id+'*','Olá, '+o.nome+'!',...o.items.map(i=>i.quantidade+' × '+i.produto),'','Total de '+money(o.total)+' • '+o.modo,...o.parts.map((p,i)=>(i+1)+'ª parcela • '+money(p.v)+' • '+p.d.split('-').reverse().join('/')+' • '+(p.paid?'Paga':'Em aberto')),'Saldo a pagar • '+money(o.parts.reduce((s,p)=>s+(p.paid?0:p.v),0)),'','Propósito - Excelência - Confiança'].join('\n')
  window.open('https://wa.me/55'+o.tel.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer')
 }
-const storeName='reino-demo-v1'
-const request=async(path,{order,key,id,i,value})=>{
- const rows=JSON.parse(localStorage.getItem(storeName)||'[]')
- const save=()=>localStorage.setItem(storeName,JSON.stringify(rows))
- if(path==='/pedido'){
-  const number=(rows[0]?.id||0)+1
-  rows.unshift({...order,id:number,rev:0,created:Date.now(),delivered:false})
-  save()
-  return number
- }
- if(!/^[0-9]{4,8}$/.test(key))throw Error()
- const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(storeName+key)))).join('-')
- const stored=localStorage.getItem(storeName+'-pin')
- if(!stored)localStorage.setItem(storeName+'-pin',digest)
- else if(stored!==digest)throw Error()
- if(path==='/listar')return rows
- const o=rows.find(x=>x.id===id)
- if(path==='/editar'){
-  if(o.rev!==order.rev)throw Error('409')
-  order.parts.forEach((p,j)=>p.paid=!!o.parts[j]?.paid)
-  Object.assign(o,order)
- }else if(i===-1)o.delivered=value
- else o.parts[i].paid=value
- o.rev++
- save()
- return rows
+async function openPanel(){
+ orders=await request('/listar',{})
+ key=true
+ login.close()
+ panel.className='exit';panel.ariaLabel='Sair'
+ panel.onclick=()=>{unsubscribe();auth.signOut();start()}
+ dashboard()
+ unsubscribe()
+ unsubscribe=collection.onSnapshot({includeMetadataChanges:true},snap=>{
+ if(!key||snap.metadata.hasPendingWrites)return
+ orders=rowsOf(snap)
+ if($('#list')){render();$('#notice').textContent=snap.metadata.fromCache?'Reconectando…':'Atualização em tempo real'}
+ },()=>{if(key){start();alert('Acesso interrompido. Entre novamente.')}})
 }
 const field=(title,id,ph,k,attr='')=>'<label>'+title+' *<span>'+(k==='R$'?'<b>R$</b>':k?icon(k):'')+'<input required maxlength=500 '+attr+' name="'+id+'" placeholder="'+ph+'"></span></label>'
 const dateField=(d='')=>field('Vencimento','date','','CalendarDays','type=date value="'+d+'"')
@@ -252,8 +271,8 @@ let key='',orders=[]
 const itemsOf=o=>o.items||[o]
 function start(edit=null){
 if(!edit){
-key='';orders=[];panel.className='';panel.ariaLabel='Painel';panel.innerHTML=icon('LockKeyhole')+'Painel';panel.onclick=()=>{pin.value='';warning.textContent=localStorage.getItem(storeName+'-pin')?'Digite seu PIN de teste.':'Crie um PIN de teste de 4 a 8 dígitos para este navegador.';login.showModal()}}
-app.innerHTML='<h1>Novo pedido</h1><form id=f><section><h2>'+icon('UserRound')+'Seus dados</h2>'+field('Nome completo','nome','Digite o nome completo','UserRound')+'<div class=row id=dados>'+field('Telefone','tel','(00) 00000-0000','Phone','type=tel')+field('Turma','turma','Sua turma','GraduationCap')+'</div></section><section><h2>'+icon('ShoppingCart')+'Pedido</h2><div id=products></div><div class=actions><button type=button id=another class=secondary>'+icon('Plus')+'Adicionar produto</button>'+field('Total combinado','total','0,00','R$','inputmode=decimal')+'</div></section><section><h2>'+icon('CreditCard')+'Pagamento</h2><div class=label>Forma de pagamento *</div><div class=ways>'+['PIX','PIX parcelado','Dinheiro','Cartão'].map((m,i)=>'<label><input type=radio name=modo required value="'+m+'">'+[pix,pix.replace('</svg>','<rect x="19" y="19" width="12" height="12" rx="2" fill="white" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" d="M19 23H31M22 26H28M22 29H28"/></svg>'),icon('Banknote'),icon('CreditCard')][i]+m+'</label>').join('')+'</div><label hidden style="display:none" id=qty>Quantidade de parcelas<input type=number min=2 max=100 value=2 id=count disabled required></label><div id=dates>'+dateField()+'</div><div role=alert id=error></div><button class=submit>'+icon('CircleCheck')+'Confirmar pedido</button></section></form><footer>Demonstração • Dados salvos somente neste navegador</footer>'
+key='';orders=[];panel.className='';panel.ariaLabel='Painel';panel.innerHTML=icon('LockKeyhole')+'Painel';panel.onclick=showLogin}
+app.innerHTML='<h1>Novo pedido</h1><form id=f><section><h2>'+icon('UserRound')+'Seus dados</h2>'+field('Nome completo','nome','Digite o nome completo','UserRound')+'<div class=row id=dados>'+field('Telefone','tel','(00) 00000-0000','Phone','type=tel')+field('Turma','turma','Sua turma','GraduationCap')+'</div></section><section><h2>'+icon('ShoppingCart')+'Pedido</h2><div id=products></div><div class=actions><button type=button id=another class=secondary>'+icon('Plus')+'Adicionar produto</button>'+field('Total combinado','total','0,00','R$','inputmode=decimal')+'</div></section><section><h2>'+icon('CreditCard')+'Pagamento</h2><div class=label>Forma de pagamento *</div><div class=ways>'+['PIX','PIX parcelado','Dinheiro','Cartão'].map((m,i)=>'<label><input type=radio name=modo required value="'+m+'">'+[pix,pix.replace('</svg>','<rect x="19" y="19" width="12" height="12" rx="2" fill="white" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" d="M19 23H31M22 26H28M22 29H28"/></svg>'),icon('Banknote'),icon('CreditCard')][i]+m+'</label>').join('')+'</div><label hidden style="display:none" id=qty>Quantidade de parcelas<input type=number min=2 max=100 value=2 id=count disabled required></label><div id=dates>'+dateField()+'</div><div role=alert id=error></div><button class=submit>'+icon('CircleCheck')+'Confirmar pedido</button></section></form><footer>A REINO usa seus dados para acompanhar o pedido e os vencimentos.</footer>'
 const e=f.elements
 e.total.closest('label').className='total';e.total.closest('label').insertAdjacentHTML('afterbegin',icon('Coins'))
 e.nome.autocomplete='name';e.tel.autocomplete='tel'
@@ -329,6 +348,7 @@ let parts=Array.from(dates.querySelectorAll('[type=date]'),el=>({d:el.value,v:co
 let fail=s=>error.innerHTML='<p>'+s+'</p>'
 const items=Array.from(rows.children,r=>r.readItem())
 if(items.some(i=>!i.produto))return fail('Preencha o nome de cada produto.')
+tel=tel.replace(/\D/g,'').replace(/^(\d{2})(\d{4,5})(\d{4})$/,'($1) $2-$3')
 if(!nome.trim()||!turma.trim()||tel.replace(/\D/g,'').length<10)return fail('Confira os dados e o telefone com DDD.')
 if(!total||parts.some(p=>!p.v)||parts.reduce((s,p)=>s+p.v,0)!==total)return fail('Confira os valores. As parcelas devem ser positivas e somar '+money(total)+'.')
 let btn=$('.submit');btn.disabled=true
@@ -342,13 +362,42 @@ if(edit){
  return
 }
 let id=await request('/pedido',{order})
-app.innerHTML='<h1>Pedido registrado!</h1><article>Pedido nº '+id+' • '+money(total)+'<p>'+modo+' • Teste salvo apenas neste navegador. Nenhuma mensagem foi enviada.</p><button onclick="start()">Novo pedido</button></article>';scrollTo(0,0)
+app.innerHTML='<h1>Pedido registrado!</h1><article>Pedido nº '+id+' • '+money(total)+'<p>'+modo+' • A REINO recebeu seu pedido. Guarde o número acima.</p><button onclick="start()">Novo pedido</button></article>';scrollTo(0,0)
 }catch(err){btn.disabled=false;if(err.message==='409')return fail('O pedido mudou. Saia e entre novamente no painel para atualizar.');fail('Não foi possível confirmar o pedido. Confira a conexão e os dados.')}
 }
 }
 const esc=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-access.onsubmit=async a=>{a.preventDefault();try{orders=await request('/listar',{key:pin.value});key=pin.value;pin.value=warning.textContent='';login.close();panel.className='exit';panel.ariaLabel='Sair';panel.textContent='Sair';panel.onclick=()=>start();dashboard()
-}catch{warning.textContent='Confira o código e a conexão.'}}
+const base='https://instrutormedeiros.github.io/reino-pedidos/'
+let incoming=auth.isSignInWithEmailLink(location.href)?location.href:null
+async function showLogin(){
+ warning.textContent=''
+ if(auth.currentUser){
+ try{await openPanel();return}catch{await auth.signOut()}
+ }
+ email.value=localStorage.getItem('reino-login-email')||''
+ warning.textContent=incoming?'Confirme seu e-mail para entrar.':'Use o e-mail autorizado da REINO. Abra o link no mesmo navegador.'
+ enter.textContent=incoming?'Entrar':'Receber link'
+ login.showModal()
+}
+access.onsubmit=async a=>{
+ a.preventDefault()
+ const address=email.value.trim().toLowerCase()
+ enter.disabled=true
+ try{
+ if(incoming){
+ await auth.signInWithEmailLink(address,incoming)
+ incoming=null;history.replaceState(null,'',location.pathname)
+ await openPanel()
+ }else{
+ 
+ auth.languageCode='pt-BR'
+ await auth.sendSignInLinkToEmail(address,{url:base,handleCodeInApp:true})
+ localStorage.setItem('reino-login-email',address)
+ warning.textContent='Confira sua caixa de entrada e a pasta de spam. Use apenas o link mais recente.'
+ }
+ }catch(e){warning.textContent=e.code==='auth/too-many-requests'?'Limite de envios atingido. Tente mais tarde.':'Não foi possível entrar. Confira o e-mail e solicite um novo link.'}
+ finally{enter.disabled=false}
+}
 function dashboard(){
 panel.innerHTML=icon('LogOut')+'Sair'
 app.innerHTML=`<div class="admin"><div class="bar"><h1>Painel de pedidos</h1><span class="calendar">${icon('CalendarDays')}${new Date().toLocaleDateString('pt-BR',{dateStyle:'long'})}</span><button class="outline" aria-label="Atualizar pedidos" id="refresh">${icon('RefreshCw')}Atualizar</button></div>
@@ -398,4 +447,6 @@ ${o.parts.map((p,i)=>`<div class="bill"><div>${i+1}ª de ${o.parts.length}<small
 }).join('')||'<div class="empty">Nenhum pedido encontrado.</div>'
 }
 start()
+auth.onAuthStateChanged(user=>{if(!user&&key){unsubscribe();start()}})
+if(incoming)showLogin()
 </script></html>
