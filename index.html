@@ -1,0 +1,396 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Reino • Pedidos</title>
+<style>
+@font-face{font-family:M;src:url(font.woff2)}*{box-sizing:border-box;min-width:0}body{margin:0;background:#eeece8;color:#102e19;font:650 14px M,sans-serif}header,h2,button,.row,.brand,span{display:flex;align-items:center;gap:10px}header{justify-content:space-between;background:#092c15;color:white;padding:14px 5%}.brand{font:850 32px/.95 M;letter-spacing:1px}.brand small{display:block;font:750 11px M;letter-spacing:.35px;margin-top:3px}.brand svg{width:74px;height:42px;border-right:1px solid #eee;padding-right:12px}svg{width:20px;height:20px;color:#124822;flex:none}button{justify-content:center;cursor:pointer;background:#10451e;color:white;border:none;border-radius:9px;font:700 15px M;padding:13px 16px}button svg{color:inherit}header button{background:none;border:1px solid #ffffffb0;font:550 14px M;padding:10px 15px}main{max-width:720px;margin:auto;padding:0 16px 50px}h1{text-align:center;font:800 36px M;margin:22px 0;letter-spacing:-1px}form,article,dialog{background:white;border:1px solid #9cab9d;border-radius:16px;box-shadow:0 3px 8px #14261312;padding:20px 26px;color:inherit}h2{font-size:22px;letter-spacing:-.5px;margin:0 0 14px}h2 svg{width:27px;height:27px}label,.label{display:block;margin-top:13px;font-weight:700}label>span,input,select{background:#fdfdfc;border:1px solid #89978c;border-radius:8px;padding:0 13px;margin-top:6px;width:100%;height:42px;font:500 15px M;color:inherit}span input{margin:0;border:none;padding:0;height:100%;background:none;outline:none}span:focus-within,input:focus,select:focus{outline:2px solid #347448}span input:focus{outline:none}span b{font-weight:650}.row{gap:20px}.row>*{flex:1}hr{border:none;border-top:1px solid #b6c9ba;margin:21px 0 16px}.ways{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:9px}.ways label{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;border:1px solid #8ca090;border-radius:9px;height:90px;margin:0;cursor:pointer}.ways input{position:absolute;top:7px;right:7px;width:14px;height:14px;margin:0;accent-color:#124820}.ways svg{width:32px;height:32px}.ways label:has(:checked){background:#e9f4e9;border-color:#124820;box-shadow:inset 0 0 0 1px #124820}.submit{width:100%;margin-top:20px;font-size:17px}button:hover{filter:brightness(1.25)}dialog{width:min(360px,94%)}dialog::backdrop{background:#081b13aa}article{margin-bottom:14px;overflow-wrap:anywhere}p{font-weight:500;line-height:1.6}.item{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid #ddd;padding:12px 0;flex-wrap:wrap}.item button,.secondary{font-size:13px;padding:10px;background:#edf2ee;color:#143b20}.late,#error{color:#ae3020}.paid{color:#087034}.pending{color:#926200}footer{text-align:center;margin-top:18px;font-size:12px;color:#526556}button:disabled{opacity:.6}
+@media(max-width:580px){header{padding:14px}.brand{font-size:23px}.brand small{font-size:8px}.brand svg{width:54px;height:32px;padding-right:8px}header button{padding:8px;font-size:12px}main{padding:0 10px 34px}h1{font-size:27px;margin:17px}form,article{padding:16px 13px}h2{font-size:19px}.ways{grid-template-columns:1fr 1fr}.ways label{height:78px}.row{gap:8px}#dados{display:grid;grid-template-columns:1.5fr 1fr}label>span,input,select{padding:0 7px;font-size:16px;height:46px;gap:4px}#dados svg{display:none}body{font-size:13px}input[type=date]{appearance:none}.part{display:grid;grid-template-columns:1fr 1.35fr}}
+
+.product{display:grid;grid-template-columns:1fr 120px;gap:12px}
+.segments{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 18px;border:none;padding:0}
+.segments legend{font-size:12px;padding:0;margin-bottom:6px}
+.segments label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;margin:0;padding:7px 9px;border-radius:7px;background:#f5f6f3;border:1px solid #d6ded6;cursor:pointer}
+.segments input{margin:0;width:13px;height:13px;accent-color:#114820}
+.segments label:has(:checked){color:#10451e;border-color:#347448;background:#e9f4e9}
+.edit{float:right;margin:0 0 8px 8px}.cancel{width:100%;margin-top:10px}
+@media(max-width:580px){.product{grid-template-columns:1fr 96px;gap:8px}.product svg{display:none}.segments{gap:4px}.segments label{font-size:11px;padding:9px 4px;gap:3px}.segments input{width:11px;height:11px}}
+:root{--blue:#1244ef;--line:#c4ccdc;--tint:#eff5ff;--ink:#101c3a}
+body{background:#f1f5fc;color:var(--ink);font-weight:550}
+header{background:#0c1932;padding:16px max(20px,calc((100% - 760px)/2));gap:24px}
+header img{width:142px}header em{border-left:1px solid #f5d59a;padding:4px 0 4px 24px;font:italic 22px/1.2 Georgia,serif;color:#fff9ef;text-shadow:0 1px 5px #011032}
+header button{margin-left:auto;background:#00144870;font-size:13px;font-weight:600;backdrop-filter:blur(10px)}
+main{max-width:800px;padding:0 20px 44px}
+h1{text-align:left;margin:24px 0 18px;font-size:35px;letter-spacing:-1.4px}
+#f{background:none;padding:0;box-shadow:none;border:none}
+section,article,dialog{background:white;border:1px solid #e4e9f4;border-radius:18px;padding:22px 26px 25px;margin-bottom:16px;box-shadow:0 5px 17px #1026630b,0 2px 4px #10266306}
+h2{font-size:21px;font-weight:750;gap:11px;margin-bottom:16px}
+svg{color:var(--blue)}span svg{color:#566688;width:18px}
+label,.label{font-weight:650}
+label>span,input,select{border-color:var(--line);height:46px;border-radius:10px;background:white}
+input::placeholder{color:#758097;font-weight:450}
+span:focus-within,input:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px}span input:focus{outline:none}
+.product{grid-template-columns:1fr 164px;gap:20px}
+.step{padding:0;gap:0;overflow:hidden}
+.step input{text-align:center;appearance:textfield;font-weight:700}
+.step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{appearance:none}
+.step button{flex:none;width:42px;padding:0;height:100%;background:#f5f8ff;font-size:23px;font-weight:500;color:var(--blue);border-radius:0}
+.step button:hover{background:#deebff;filter:none}
+.segments{margin:14px 0 18px;gap:9px;display:grid;grid-template-columns:1fr 1fr 1.2fr}
+.segments legend{font-size:13px;font-weight:650;margin-bottom:7px}
+.segments label,.ways label{border:1px solid var(--line);border-radius:10px;background:white;transition:background .15s,border-color .15s}
+.segments label{font-size:13px;gap:8px;justify-content:center;padding:11px 4px}
+.segments svg{width:18px;height:18px}
+.segments input,.ways input{accent-color:var(--blue)}
+.segments label:has(:checked),.ways label:has(:checked){background:var(--tint);border-color:var(--blue);color:#123bb7;box-shadow:inset 0 0 0 .5px var(--blue)}
+.segments label:hover,.ways label:hover{border-color:var(--blue)}
+.total{display:flex;align-items:center;justify-content:space-between;background:var(--tint);padding:10px 14px;border-radius:12px;font-size:15px;gap:10px}
+.total span{margin:0;width:195px;border:1px solid #b4cafa;color:#133dce;font-size:17px}
+.total input{text-align:right;font-weight:750;font-size:19px}.total input::placeholder{color:#4262bd}
+.ways label{font-size:13px;font-weight:650}.ways input{right:auto;left:9px;top:9px}.ways svg{width:28px;height:28px}
+button{background:var(--blue)}.submit{background:linear-gradient(115deg,#1859ff,#1438e4);box-shadow:0 5px 11px #123ee52b;padding:16px;border-radius:11px}
+.item button,.secondary{background:var(--tint);color:#173db4}
+footer{color:#606c83}#search{margin-bottom:6px}
+@media(max-width:620px){
+header{gap:13px;padding:17px 15px;background-position:58% 50%}header img{width:92px}header em{padding:2px 0 2px 12px;font-size:16px;line-height:1.2}
+header button{font-size:0;gap:0;padding:9px;flex:none}
+main{padding:0 12px 30px}h1{font-size:26px;margin:19px 4px 14px;letter-spacing:-.9px}
+section,article{padding:16px 14px 18px;border-radius:15px;margin-bottom:12px}
+h2{font-size:18px;margin-bottom:12px;gap:8px}h2 svg{width:23px;height:23px}
+.product{grid-template-columns:1fr 116px;gap:9px}.step button{width:35px}.segments{gap:5px;margin-bottom:14px}
+.segments label{font-size:11px;flex-direction:column;gap:5px;position:relative;padding:9px 1px;text-align:center}
+.segments input{position:absolute;left:6px;top:6px}.segments svg{width:20px;height:20px}
+.total{font-size:13px;padding:9px 10px}.total span{width:45%;flex:none;font-size:14px}.total input{font-size:16px}
+.ways{gap:7px}.ways label{height:80px}.submit{font-size:16px}#panel.exit{font-size:13px}
+}
+@media(max-width:360px){header img{width:76px}header em{font-size:14px}.segments label{font-size:10px}#dados{grid-template-columns:1.8fr 1fr}.product{grid-template-columns:1fr 106px}.step button{width:30px}}
+header em{text-wrap:balance}@media(max-width:620px){header{gap:9px;padding-inline:12px}header img{width:22vw;max-width:104px}header em{font:italic clamp(12px,3.55vw,18px) "Times New Roman",serif;padding-left:9px;white-space:nowrap}}
+.line+.line{border-top:1px solid #dae1ee;margin-top:14px;padding-top:14px}
+.line .caption{display:flex;align-items:center;justify-content:space-between;color:#435577;font-size:13px}
+.line:only-child .caption{display:none}
+.caption button{color:#ad303b;background:#fff1f3;padding:8px 12px;font-size:12px}
+.line small{display:block;color:#375385;margin:7px 0;font-size:12px}
+#another{width:100%;margin:14px 0;border:1px dashed #97b4ff;min-height:44px;font-size:14px}
+.line select{margin-top:9px}
+body{background:#b6c9ff;isolation:isolate;min-height:100vh;color:#0a1841}
+header{position:relative;justify-content:center;flex-direction:column;gap:3px;padding:10px 0 12px;background:#0c1932;border-bottom:1px solid #ffffff50;box-shadow:0 6px 24px #020e5329}
+header img{width:109px}header em{padding:0;border:none;font:italic 17px Georgia,serif;letter-spacing:.15px}
+header button{position:absolute;right:5%;background:#ffffff17;border-color:#ffffff8a;box-shadow:inset 0 1px 1px #ffffff40}
+h1{color:white;font-size:31px;text-shadow:0 2px 10px #07104a88;margin:20px 4px;letter-spacing:-1px}
+section,article,dialog{border:1px solid #ffffffdc;background:linear-gradient(115deg,#ffffffd9,#f0f6ffa8);backdrop-filter:blur(22px) saturate(125%);-webkit-backdrop-filter:blur(22px) saturate(125%);box-shadow:inset 0 1px 4px #fff,0 10px 26px #10247621,0 2px 5px #122b7217;border-radius:22px;padding:20px 24px 22px}
+dialog{background:#f0f5fff5}dialog::backdrop{background:#08143a80;backdrop-filter:blur(7px)}
+h2{gap:13px;margin-bottom:12px;letter-spacing:-.65px}
+h2>svg{width:42px;height:42px;padding:9px;color:white;border-radius:13px;background:linear-gradient(150deg,#428fff,#123eff 53%,#0325a6);box-shadow:inset 0 1px 3px #fff9,0 4px 10px #103dcb42}
+label>span,select,input:not([type=radio]),.ways label{background:#ffffffac;border:1px solid #a6b8ed;border-radius:12px;box-shadow:0 2px 5px #142c7510,inset 0 1px 2px #fff}
+label>span input:not([type=radio]){border:0;box-shadow:none;background:none}
+input::placeholder{color:#556580}span svg{color:#3558be}
+button,span,.ways label{transition:background .18s,box-shadow .18s,transform .18s}
+button:active{transform:scale(.98)}button:focus-visible{outline:3px solid #ffbf40}
+span:focus-within{background:#fff;box-shadow:0 0 0 5px #225bff20}
+.step button{background:#dfe9ff;box-shadow:inset 0 0 0 4px #ffffffac;border-radius:12px}
+#another{border:1px solid #436cf8;color:#103bd1;background:#ffffff91;gap:7px;margin:0}
+#another:hover{background:white;filter:none}
+.actions{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;margin-top:18px}
+.total{background:#ffffff66;box-shadow:inset 0 0 0 1px white,0 3px 8px #223c8915;margin:0;gap:7px;font-size:14px;justify-content:flex-start;padding:6px 10px}
+.total span{width:43%;margin-left:auto;height:42px}
+.ways label{height:76px;gap:5px}
+.ways label:has(:checked){background:#e7efff;box-shadow:inset 0 0 0 1px #1446fd,0 4px 12px #163ec41c}
+.submit{box-shadow:inset 0 1px 3px #ffffff90,0 6px 15px #123bec38;background:linear-gradient(165deg,#1765ff,#073bfa 58%,#0323bc)}
+footer,#info{color:#112354;text-align:center;background:#ffffffb8;border-radius:14px;padding:9px;width:fit-content;margin:16px auto}
+#search,#status{background:#ffffffea}
+.edit{float:none;margin:0 0 14px auto}
+@media(max-width:700px){
+.actions{grid-template-columns:1fr;gap:12px;margin-top:14px}
+header button{right:14px;top:15px;font-size:0;gap:0;padding:10px}
+header img{width:93px}header em{font-size:15px}
+section,article{padding:15px 14px 17px;border-radius:19px;background:linear-gradient(120deg,#ffffffea,#edf3ffbf)}
+h1{font-size:25px;margin:15px 5px}h2{gap:10px}h2>svg{width:36px;height:36px;border-radius:11px;padding:8px}
+#dados svg,.product span svg{display:block;width:16px}
+#dados{grid-template-columns:1.55fr 1fr}
+input::placeholder{font-size:14px}.total{font-size:13px}
+}
+@media(max-width:380px){#dados svg,.product span svg,.total>svg{display:none}.total span{width:46%}}
+:root{--blue:#15294b;--ink:#101d35;--tint:#faf5e9;--gold:#966a25}
+body{background:#f7f4ed;color:var(--ink)}
+header{background:#0c1932;border-bottom:3px solid #c7a461;box-shadow:0 3px 12px #351f0710;padding:14px 0 16px;gap:7px}
+header:before,header:after{content:"";position:absolute;top:42%;height:1px;width:min(14vw,165px);right:calc(50% + 83px);background:linear-gradient(90deg,transparent,#caa967)}
+header:after{right:auto;left:calc(50% + 83px);transform:rotate(180deg)}
+header img{width:114px}
+header em{color:#eed4a0;font-size:18px;letter-spacing:.35px}
+header button{color:#f7e4bb;background:#ffffff06;border-color:#c6aa7380}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:normal;letter-spacing:-.6px;color:#101f3a;text-shadow:none}
+h1{font-size:36px;margin:23px 0 18px;display:flex;align-items:center;gap:18px}
+h1:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,#c9ab70,transparent)}
+h2{font-size:26px}
+section,article,dialog{background:#ffffffde;border:1px solid #e1d7c3;border-radius:17px;box-shadow:0 4px 15px #43321208,inset 0 1px white}
+h2>svg{background:#102344;color:#f2cf83;border:1px solid #bc9a59;box-shadow:inset 0 0 0 3px #102344,inset 0 0 0 4px #d0b87b40;border-radius:11px}
+label>span,select,input:not([type=radio]),.ways label,#search,#status{background:#fff;border:1px solid #cdcfd4;box-shadow:none;border-radius:9px}
+span svg,.ways svg,.total>svg{color:var(--gold)}
+input::placeholder{color:#69717f}
+span:focus-within{box-shadow:0 0 0 4px #c3a0612b;outline-color:#a47c32}
+.total,.step button,.secondary,.item button{background:#f8f3e8;color:#23314a;box-shadow:none}
+.total{border:1px solid #e8d9b9}
+.total span{color:#142544;border-color:#d8c6a4}
+.total input::placeholder{color:#725425}
+#another,#another:hover{border-color:#b89857;background:#fffdf8;color:#152647}
+#another svg{color:#926a24}
+.ways label:has(:checked),.ways label:hover,.segments label:has(:checked){background:#fbf5e5;color:#13223f;border-color:#ac843d;box-shadow:inset 0 0 0 .5px #ac843d}
+.submit{background:#102343;color:#fff9eb;border:1px solid #ba9653;box-shadow:0 4px 10px #101b3215}
+.submit svg{color:#f0cf87}
+footer,#info{background:none;color:#59564f}
+@media(max-width:700px){header img{width:94px}header em{font-size:15px}header:before,header:after{width:9vw;top:37%;right:calc(50% + 55px)}header:after{left:calc(50% + 55px);right:auto}h1{font-size:29px;margin:16px 4px}h2{font-size:23px}}
+main:has(.admin){max-width:1190px}
+.admin{font-size:13px}
+.admin .bar,.admin .tools,.admin h3,.admin .who,.admin .ops,.admin .bill,.admin .goods{display:flex;align-items:center;gap:12px}
+.admin .bar{justify-content:space-between}
+.admin h1:after{display:none}
+.admin button,.admin select,.admin #search,.admin #status{font:600 13px M;padding:11px 14px;border-radius:9px;margin:0;height:auto}
+.admin button svg{color:inherit;width:17px;height:17px}
+.admin .outline,.admin .bill button{border:1px solid #ceb889;background:white;color:#162544}
+.admin .outline:hover,.admin .bill button:hover{background:#f7eedb;filter:none}
+.admin .calendar{margin-left:auto;color:#555260;font-size:12px}
+.admin #summary{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:24px}
+.admin .metric{background:#fff;color:#11213f;display:grid;justify-content:stretch;text-align:left;gap:14px;position:relative;overflow:hidden;padding:20px 22px;border:1px solid #ddceaf;border-radius:15px;box-shadow:0 4px 12px #271a0507}
+.metric span{font-size:14px}
+.admin .metric svg,.admin h3 svg{color:#966920;width:23px;height:23px}
+.admin .metric strong{font:normal clamp(23px,2.5vw,34px) Georgia;letter-spacing:-1px;overflow-wrap:anywhere}
+.admin .metric:first-child{background:#0d1e3b;color:white}
+.admin .metric:first-child svg{color:#eac67e}
+.admin .metric>svg{position:absolute;right:-14px;bottom:-12px;width:94px;height:94px;opacity:.1;transform:rotate(12deg)}
+.admin .metric:hover,.admin .metric[aria-pressed=true]{filter:none;border-color:#ab792d;box-shadow:0 0 0 2px #c9a76070}
+.admin .ledger{background:white;border-radius:17px;border:1px solid #ddceaf;overflow:hidden;box-shadow:0 6px 20px #31220508}
+.admin .tools{padding:20px;display:grid;grid-template-columns:1fr 2fr 1fr 1fr}
+.admin h2,.admin h3{margin:0}
+.admin #info{padding:0;margin:0;color:#12213b;font:normal 26px Georgia;white-space:nowrap}
+.admin .lookup{position:relative}
+.admin .lookup svg{position:absolute;left:12px;top:11px;color:#946724;pointer-events:none}#panel.exit{gap:7px} .admin .classroom:before{content:""} @media(max-width:900px){.admin .classroom:before{content:"Turma · "}}
+.admin #search{padding-left:40px;font-weight:500}
+.admin #search,.admin select{border:1px solid #d8cdb9;height:42px}
+.admin .grid{display:grid;grid-template-columns:2fr 1fr .85fr 1.15fr 1.15fr 1fr 20px;gap:10px;align-items:center;padding:15px 21px;overflow-wrap:anywhere}
+.admin .head{background:#f5efdf;color:#674f26;font-size:12px;font-weight:700}
+.admin summary{cursor:pointer;list-style:none;font-weight:650}
+summary::-webkit-details-marker{display:none}
+.admin details{border-top:1px solid #ebe4d5}
+.admin summary:hover,.admin details[open] summary{background:#fdfbf5}
+.admin details[open] summary>svg{transform:rotate(180deg)}
+.admin .who i{background:#10213e;color:#f4db9f;border-radius:50%;font:17px Georgia;display:grid;place-items:center;width:39px;height:39px;flex:none}
+.admin small{display:block;color:#626a78;font:500 12px/1.6 M}
+.admin .badge{display:inline-flex;width:fit-content;align-items:center;gap:6px;font:650 11px M;border-radius:20px;padding:6px 10px;background:#fef1cf;color:#794900}
+.badge:before{content:'';background:currentColor;border-radius:50%;width:6px;height:6px}
+.admin .good{background:#e1f4e9;color:#156046}.admin .bad{background:#ffebe7;color:#9d342b}
+.admin .split{display:grid;grid-template-columns:2fr 3fr;padding:20px 24px;border-block:1px solid #ebe4d5;gap:24px;overflow-wrap:anywhere}
+.admin .split>div+div{border-left:1px solid #ebe4d5;padding-left:24px}
+.admin h3{font:21px Georgia;margin-bottom:10px}
+.admin .goods,.admin .bill{padding:12px 0;border-top:1px solid #eee9df;justify-content:space-between}
+.admin .bill{display:grid;grid-template-columns:1.2fr 1fr 1fr 120px;gap:6px}
+.admin .bill button{padding:9px 5px;font-size:12px}
+.admin .balance{background:#f8f4ea;border-radius:8px;display:flex;justify-content:space-between;padding:12px;font-weight:700}
+.admin .ops{justify-content:flex-end;padding:15px 22px}
+.admin #notice{color:#326046;margin:0 0 14px}
+.admin #notice:empty{display:none}
+.admin .empty{text-align:center;padding:34px}
+@media(max-width:900px){
+.admin #summary{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.admin .tools{grid-template-columns:1fr 1fr;padding:14px;gap:9px}
+.admin .tools>*:nth-child(-n+2){grid-column:1/-1}
+.admin .calendar,.admin .head{display:none}
+.admin summary.grid{grid-template-columns:1fr auto 18px;gap:10px;padding:15px}
+.admin .who{grid-column:1/3}.admin summary>svg{grid-column:3;grid-row:1}
+.admin .grid .ref,.admin .grid .classroom{font-size:12px;color:#646673}
+.admin .grid .value{grid-column:2/4;grid-row:2;text-align:right}
+.admin .grid .ref{grid-row:2}.admin .grid .classroom{grid-column:1/-1}
+.admin .split{grid-template-columns:1fr;padding:15px;gap:18px}
+.admin .split>div+div{border:none;padding:0}
+.admin .bill{grid-template-columns:1fr 1fr;gap:8px}
+.admin .bill strong{text-align:right}
+.admin .metric{padding:14px 11px;gap:9px}.metric span{font-size:12px;gap:6px}
+.admin .metric strong{font-size:clamp(19px,5.4vw,26px)}
+.admin .ops{padding:12px;gap:7px}.admin .ops button{flex:1;font-size:12px;padding:8px;min-height:46px}
+.admin h1{font-size:26px}.admin .bar button{font-size:0;gap:0}
+.admin #status,.admin select{font-size:12px;padding:8px}
+.admin #search{font-size:14px}
+}
+</style>
+<header><img src="logo.png" alt="REINO"><em>Propósito - Excelência - Confiança</em><button id=panel aria-label="Painel"></button></header>
+<div style="text-align:center;font-size:12px;padding:8px;background:#f4e7cb;color:#513914">Prévia da REINO · Use apenas dados fictícios</div><main id=app></main>
+<dialog id=login><form id=access style="padding:0;border:none;box-shadow:none"><h2>Painel da Reino</h2><label>Código de acesso<input id=pin type=password inputmode=numeric required></label><p id=warning></p><div class=row><button type=button class=secondary onclick="login.close()">Cancelar</button><button>Entrar</button></div></form></dialog>
+<script src="segmento.js"></script><script src=icons.js></script><script>
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">'+icons[k].map(([t,a])=>'<'+t+' '+Object.entries(a).map(([n,v])=>n+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'
+const pix='<svg viewBox="0 0 32 32" fill="currentColor">'+[0,90,180,270].map(a=>'<path transform="rotate('+a+' 16 16)" d="M8 7L13 2Q16 -1 19 2L24 7H22Q21 7 20 8L16 12 12 8Q11 7 10 7Z"/>').join('')+'<path d="M2 13L7 9H10L15 14Q16 15 17 14L22 9H25L30 13Q33 16 30 19L25 23H22L17 18Q16 17 15 18L10 23H7L2 19Q-1 16 2 13"/></svg>'
+const $=s=>document.querySelector(s),money=v=>(v/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),num=v=>(v/100).toFixed(2).replace('.',','),cents=s=>/^\d+(?:[,.]\d{1,2})?$/.test(s)?Math.round(Number(s.replace(',','.'))*100):0
+const storeName='reino-demo-v1'
+const request=async(path,{order,key,id,i,value})=>{
+ const rows=JSON.parse(localStorage.getItem(storeName)||'[]')
+ const save=()=>localStorage.setItem(storeName,JSON.stringify(rows))
+ if(path==='/pedido'){
+  const number=(rows[0]?.id||0)+1
+  rows.unshift({...order,id:number,rev:0,created:Date.now(),delivered:false})
+  save()
+  return number
+ }
+ if(!/^[0-9]{4,8}$/.test(key))throw Error()
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(storeName+key)))).join('-')
+ const stored=localStorage.getItem(storeName+'-pin')
+ if(!stored)localStorage.setItem(storeName+'-pin',digest)
+ else if(stored!==digest)throw Error()
+ if(path==='/listar')return rows
+ const o=rows.find(x=>x.id===id)
+ if(path==='/editar'){
+  if(o.rev!==order.rev)throw Error('409')
+  order.parts.forEach((p,j)=>p.paid=!!o.parts[j]?.paid)
+  Object.assign(o,order)
+ }else if(i===-1)o.delivered=value
+ else o.parts[i].paid=value
+ o.rev++
+ save()
+ return rows
+}
+const field=(title,id,ph,k,attr='')=>'<label>'+title+' *<span>'+(k==='R$'?'<b>R$</b>':k?icon(k):'')+'<input required maxlength=500 '+attr+' name="'+id+'" placeholder="'+ph+'"></span></label>'
+const dateField=(d='')=>field('Vencimento','date','','CalendarDays','type=date value="'+d+'"')
+let key='',orders=[]
+const itemsOf=o=>o.items||[o]
+function start(edit=null){
+if(!edit){
+key='';orders=[];panel.className='';panel.ariaLabel='Painel';panel.innerHTML=icon('LockKeyhole')+'Painel';panel.onclick=()=>{pin.value='';warning.textContent=localStorage.getItem(storeName+'-pin')?'Digite seu PIN de teste.':'Crie um PIN de teste de 4 a 8 dígitos para este navegador.';login.showModal()}}
+app.innerHTML='<h1>Novo pedido</h1><form id=f><section><h2>'+icon('UserRound')+'Seus dados</h2>'+field('Nome completo','nome','Digite o nome completo','UserRound')+'<div class=row id=dados>'+field('Telefone','tel','(00) 00000-0000','Phone','type=tel')+field('Turma','turma','Sua turma','GraduationCap')+'</div></section><section><h2>'+icon('ShoppingCart')+'Pedido</h2><div id=products></div><div class=actions><button type=button id=another class=secondary>'+icon('Plus')+'Adicionar produto</button>'+field('Total combinado','total','0,00','R$','inputmode=decimal')+'</div></section><section><h2>'+icon('CreditCard')+'Pagamento</h2><div class=label>Forma de pagamento *</div><div class=ways>'+['PIX','PIX parcelado','Dinheiro','Cartão'].map((m,i)=>'<label><input type=radio name=modo required value="'+m+'">'+[pix,pix.replace('</svg>','<rect x="19" y="19" width="12" height="12" rx="2" fill="white" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" d="M19 23H31M22 26H28M22 29H28"/></svg>'),icon('Banknote'),icon('CreditCard')][i]+m+'</label>').join('')+'</div><label hidden style="display:none" id=qty>Quantidade de parcelas<input type=number min=2 max=100 value=2 id=count disabled required></label><div id=dates>'+dateField()+'</div><div role=alert id=error></div><button class=submit>'+icon('CircleCheck')+'Confirmar pedido</button></section></form><footer>Demonstração • Dados salvos somente neste navegador</footer>'
+const e=f.elements
+e.total.closest('label').className='total';e.total.closest('label').insertAdjacentHTML('afterbegin',icon('Coins'))
+e.nome.autocomplete='name';e.tel.autocomplete='tel'
+const rows=$('#products')
+function numberLines(){
+ Array.from(rows.children).forEach((r,i)=>r.querySelector('b').textContent='Item '+(i+1))
+}
+function addLine(item={}){
+ const r=document.createElement('div')
+ r.className='line'
+ r.innerHTML='<div class=caption><b></b><button type=button>'+icon('Trash2')+'Remover</button></div><div class=product>'+field('Produto','produto','Descreva o produto','Package')+field('Quantidade','quantidade','','','type=number min=1 step=1 value=1 inputmode=numeric')+'</div>'+(edit?'<select aria-label="Segmento"><option>Relojoaria</option><option>Imports</option><option>Artigos Militares</option><option>A revisar</option></select>':'<small aria-live=polite></small>')
+ const [name,q]=r.querySelectorAll('input'),select=r.querySelector('select')
+ name.value=item.produto||''
+ q.value=item.quantidade||1
+ function classify(){
+  const segment=segmentoDe(name.value)
+  if(select)select.value=segment
+  else r.querySelector('small').textContent=!name.value.trim()?'':segment==='A revisar'?'A REINO vai conferir o segmento.':'REINO '+segment
+ }
+ name.oninput=classify
+ classify()
+ if(select&&item.segmento)select.value=item.segmento
+ r.querySelector('button').onclick=()=>{if(rows.children.length>1){r.remove();numberLines()}}
+ const step=q.parentNode
+ step.className='step'
+ for(const d of [-1,1]){
+  const button=document.createElement('button')
+  button.type='button';button.textContent=d===1?'+':'−'
+  button.ariaLabel=d===1?'Aumentar quantidade':'Diminuir quantidade'
+  button.onclick=()=>q.value=Math.max(1,Math.floor(+q.value)+d)
+  if(d===1)step.append(button);else step.prepend(button)
+ }
+ q.ariaLabel='Quantidade'
+ r.readItem=()=>({produto:name.value.trim(),quantidade:+q.value,segmento:select?select.value:segmentoDe(name.value)})
+ rows.append(r);numberLines()
+ return name
+}
+for(const item of edit?itemsOf(edit):[{}])addLine(item)
+$('#another').onclick=()=>addLine().focus()
+e.tel.oninput=()=>{let t=e.tel.value.replace(/\D/g,'').slice(0,11);e.tel.value=t.replace(/^(\d{2})(\d+)/,'($1) $2').replace(/(\d{4,5})(\d{4})$/,'$1-$2')}
+function divide(){
+let ds=Array.from(dates.querySelectorAll('[type=date]'),el=>el.value),n=+count.value,v=cents(e.total.value)
+if(count.disabled){dates.innerHTML=dateField(ds[0]);return}
+if(!count.validity.valid)return
+const paid=edit?.parts.filter((p,i)=>p.paid&&i<n)||[]
+const remaining=Math.max(0,v-paid.reduce((sum,p)=>sum+p.v,0)),open=n-paid.length
+let pos=0
+const amount=i=>edit?.parts[i]?.paid?edit.parts[i].v:Math.floor(remaining/open)+(pos++<remaining%open?1:0)
+dates.innerHTML=Array.from({length:n},(_,i)=>'<div class="row part">'+field((i+1)+'ª parcela','amount','','R$','inputmode=decimal value="'+num(amount(i))+'"')+dateField(ds[i])+'</div>').join('')
+}
+f.onchange=a=>{if(a.target.name==='modo'){count.disabled=e.modo.value!=='PIX parcelado';qty.hidden=count.disabled;qty.style.display=count.disabled?'none':'block';divide()}}
+count.oninput=divide;e.total.oninput=()=>{if(!count.disabled)divide()}
+e.total.onblur=()=>{if(cents(e.total.value))e.total.value=num(cents(e.total.value))}
+if(edit){
+ $('h1').textContent='Editar pedido #'+edit.id
+ $('.submit').textContent='Salvar alterações'
+ $('.submit').insertAdjacentHTML('afterend','<button type=button class="cancel secondary" onclick="dashboard()">Cancelar</button>')
+ for(const name of ['nome','tel','turma','modo'])e[name].value=edit[name]
+ e.total.value=num(edit.total)
+ count.value=Math.max(2,edit.parts.length)
+ count.disabled=edit.modo!=='PIX parcelado'
+ qty.hidden=count.disabled;qty.style.display=count.disabled?'none':'block'
+ divide()
+ dates.querySelectorAll('[type=date]').forEach((el,i)=>el.value=edit.parts[i].d)
+ dates.querySelectorAll('[name=amount]').forEach((el,i)=>el.value=num(edit.parts[i].v))
+ if(edit.parts.some(p=>p.paid))dates.insertAdjacentHTML('beforebegin','<p class=paid>Já pago · '+edit.parts.map((p,i)=>p.paid?(i+1)+'ª parcela de '+money(p.v):'').filter(Boolean).join(', ')+'. Para corrigir um valor pago ou remover essa parcela, desfaça a baixa no painel primeiro.</p>')
+ scrollTo(0,0)
+}
+f.onsubmit=async a=>{
+a.preventDefault()
+let {nome,tel,turma,modo,total}=Object.fromEntries(new FormData(f));total=cents(total)
+let parts=Array.from(dates.querySelectorAll('[type=date]'),el=>({d:el.value,v:count.disabled?total:cents(el.closest('.part').querySelector('[name=amount]').value)}))
+let fail=s=>error.innerHTML='<p>'+s+'</p>'
+const items=Array.from(rows.children,r=>r.readItem())
+if(items.some(i=>!i.produto))return fail('Preencha o nome de cada produto.')
+if(!nome.trim()||!turma.trim()||tel.replace(/\D/g,'').length<10)return fail('Confira os dados e o telefone com DDD.')
+if(!total||parts.some(p=>!p.v)||parts.reduce((s,p)=>s+p.v,0)!==total)return fail('Confira os valores. As parcelas devem ser positivas e somar '+money(total)+'.')
+let btn=$('.submit');btn.disabled=true
+const order={nome,tel,turma,items,modo,total,parts}
+try{
+if(edit){
+ if(edit.parts.some((p,i)=>p.paid&&parts[i]?.v!==p.v)){btn.disabled=false;return fail('O valor de uma parcela paga mudou. Restaure o valor ou desfaça a baixa antes de editar.')}
+ order.rev=edit.rev||0
+ const updated=await request('/editar',{key,id:edit.id,order})
+ if(key){orders=updated;dashboard();notice.textContent='Pedido #'+edit.id+' atualizado.'}
+ return
+}
+let id=await request('/pedido',{order})
+app.innerHTML='<h1>Pedido registrado!</h1><article>Pedido nº '+id+' • '+money(total)+'<p>'+modo+' • Teste salvo apenas neste navegador. Nenhuma mensagem foi enviada.</p><button onclick="start()">Novo pedido</button></article>';scrollTo(0,0)
+}catch(err){btn.disabled=false;if(err.message==='409')return fail('O pedido mudou. Saia e entre novamente no painel para atualizar.');fail('Não foi possível confirmar o pedido. Confira a conexão e os dados.')}
+}
+}
+const esc=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+access.onsubmit=async a=>{a.preventDefault();try{orders=await request('/listar',{key:pin.value});key=pin.value;pin.value=warning.textContent='';login.close();panel.className='exit';panel.ariaLabel='Sair';panel.textContent='Sair';panel.onclick=()=>start();dashboard()
+}catch{warning.textContent='Confira o código e a conexão.'}}
+function dashboard(){
+panel.innerHTML=icon('LogOut')+'Sair'
+app.innerHTML=`<div class="admin"><div class="bar"><h1>Painel de pedidos</h1><span class="calendar">${icon('CalendarDays')}${new Date().toLocaleDateString('pt-BR',{dateStyle:'long'})}</span><button class="outline" aria-label="Atualizar pedidos" id="refresh">${icon('RefreshCw')}Atualizar</button></div>
+<div id="summary"></div><div id="notice" role="status"></div>
+<div class="ledger"><div class="tools"><h2 id="info"></h2><div class="lookup">${icon('Search')}<input id="search" type="search" aria-label="Buscar pedidos" placeholder="Cliente, produto, turma ou nº"></div>
+<select id="status" aria-label="Filtrar por situação"><option>Todos os pedidos</option><option>A receber</option><option>Vencidos</option><option>A entregar</option><option>Entregues</option><option>Com recebimento</option><option>Quitados</option><option>Vencem hoje</option></select>
+<select id="segment" aria-label="Filtrar por segmento"><option value="">Segmentos</option><option>Relojoaria</option><option>Imports</option><option>Artigos Militares</option><option>A revisar</option></select></div>
+<div class="grid head"><div>Cliente</div><div>Pedido</div><div>Turma</div><div>Total</div><div>Pagamento</div><div>Entrega</div></div><div id="list"></div></div></div>`
+$('#search').oninput=$('#status').onchange=$('#segment').onchange=()=>render()
+$('#refresh').onclick=async()=>{try{let data=await request('/listar',{key});if(key&&$('#list')){orders=data;render();$('#notice').textContent='Pedidos atualizados às '+new Date().toLocaleTimeString('pt-BR')}}catch{alert('Não foi possível atualizar os pedidos.')}}
+render();scrollTo(0,0)
+}
+async function change(id,i,value){
+try{let result=await request('/alterar',{key,id,i,value});if(key&&$('#list')){orders=result;render();$('#notice').textContent='Pedido #'+id+' atualizado.'}}catch{alert('Não foi possível salvar. Reabra o painel.')}}
+function filterBy(n){
+const s=$('#status')
+s.selectedIndex=s.selectedIndex===n?0:n
+render()
+}
+function render(){
+const opened=new Set(Array.from(document.querySelectorAll('details[open]'),d=>d.id))
+const today=new Date().toLocaleDateString('sv-SE'),late=p=>!p.paid&&p.d<today,pending=p=>!p.paid,paid=p=>p.paid
+const sum=ps=>money(ps.reduce((a,p)=>a+p.v,0)),ps=orders.flatMap(o=>o.parts)
+const mode=$('#status').selectedIndex,segment=$('#segment').value
+const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+const query=norm($('#search').value)
+const rows=orders.filter(o=>(!segment||itemsOf(o).some(i=>(i.segmento||'A revisar')===segment))&&norm([o.nome,o.turma,o.tel,'#'+o.id,...itemsOf(o).flatMap(i=>[i.produto,i.segmento])].join(' ')).includes(query)&&[true,o.parts.some(pending),o.parts.some(late),!o.delivered,o.delivered,o.parts.some(paid),o.parts.every(paid),o.parts.some(p=>pending(p)&&p.d===today)][mode])
+$('#notice').textContent=''
+$('#summary').innerHTML=[['Coins','A receber',sum(ps.filter(pending)),1],['CircleCheck','Recebido',sum(ps.filter(paid)),5],['CalendarClock','Vencido',sum(ps.filter(late)),2],['Truck','A entregar',orders.filter(o=>!o.delivered).length,3]].map(([k,title,v,n])=>`<button class="metric" aria-pressed="${mode===n}" onclick="filterBy(${n})"><span>${icon(k)}${title}</span><strong>${v}</strong>${n===1?icon('Crown'):''}</button>`).join('')
+$('#info').textContent='Pedidos ('+rows.length+')'
+const badge=(label,color='')=>`<b class="badge ${color}">${label}</b>`
+const statusOf=p=>paid(p)?badge('Pago','good'):late(p)?badge('Vencido','bad'):badge(p.d===today?'Vence hoje':'Pendente')
+$('#list').innerHTML=rows.map(o=>{
+const items=itemsOf(o),due=o.parts.filter(pending).sort((a,b)=>a.d.localeCompare(b.d)),initials=o.nome.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()
+return `<details id="ord${o.id}" ${opened.has('ord'+o.id)||rows.length===1?'open':''}>
+<summary class="grid"><div class="who"><i>${esc(initials)}</i><div>${esc(o.nome)}<small>${esc(o.tel)}</small></div></div>
+<div class="ref">#${o.id}<small>${new Date(o.created).toLocaleDateString('pt-BR')}</small></div>
+<div class="classroom">${esc(o.turma)}</div><div class="value">${money(o.total)}<small>${o.modo}</small></div>
+<div>${due.length?statusOf(due[0]):badge('Quitado','good')}</div><div>${o.delivered?badge('Entregue','good'):badge('A entregar')}</div>${icon('ChevronDown')}</summary>
+<div class="split"><div><h3>${icon('Package')}Produtos (${items.length})</h3>
+${items.map(i=>`<div class="goods"><div>${esc(i.produto)}<small>${esc(i.segmento||'A revisar')}</small></div><strong>${i.quantidade??'—'} un.</strong></div>`).join('')}
+${o.avisos?`<small>WhatsApp · ${esc(o.avisos.whatsapp)}<br>E-mail · ${esc(o.avisos.email)}</small>`:''}</div>
+<div><h3>${icon('Wallet')}Pagamento · ${o.modo}</h3>
+${o.parts.map((p,i)=>`<div class="bill"><div>${i+1}ª de ${o.parts.length}<small>${p.d.split('-').reverse().join('/')}</small></div><strong>${money(p.v)}</strong>${statusOf(p)}<button onclick="change(${o.id},${i},${!p.paid})">${p.paid?'Desfazer baixa':'Dar baixa'}</button></div>`).join('')}
+<div class="balance">Saldo a receber<strong>${sum(due)}</strong></div></div></div>
+<div class="ops"><button class="outline" onclick="start(orders.find(x=>x.id===${o.id}))">${icon('PencilLine')}Editar pedido</button><button onclick="change(${o.id},-1,${!o.delivered})">${icon(o.delivered?'Undo2':'Truck')}${o.delivered?'Desfazer entrega':'Marcar como entregue'}</button></div></details>`
+}).join('')||'<div class="empty">Nenhum pedido encontrado.</div>'
+}
+start()
+</script></html>
