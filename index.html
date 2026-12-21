@@ -206,7 +206,7 @@ summary::-webkit-details-marker{display:none}
 .admin #status,.admin select{font-size:12px;padding:8px}
 .admin #search{font-size:14px}
 }
-</style>
+.admin .ops{flex-wrap:wrap}.admin .ops .share{background:#126445;color:white}@media(max-width:700px){.admin .ops .share{flex-basis:100%}}</style>
 <header><img src="logo.png" alt="REINO"><em>Propósito - Excelência - Confiança</em><button id=panel aria-label="Painel"></button></header>
 <div style="text-align:center;font-size:12px;padding:8px;background:#f4e7cb;color:#513914">Prévia da REINO · Use apenas dados fictícios</div><main id=app></main>
 <dialog id=login><form id=access style="padding:0;border:none;box-shadow:none"><h2>Painel da Reino</h2><label>Código de acesso<input id=pin type=password inputmode=numeric required></label><p id=warning></p><div class=row><button type=button class=secondary onclick="login.close()">Cancelar</button><button>Entrar</button></div></form></dialog>
@@ -214,6 +214,11 @@ summary::-webkit-details-marker{display:none}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">'+icons[k].map(([t,a])=>'<'+t+' '+Object.entries(a).map(([n,v])=>n+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'
 const pix='<svg viewBox="0 0 32 32" fill="currentColor">'+[0,90,180,270].map(a=>'<path transform="rotate('+a+' 16 16)" d="M8 7L13 2Q16 -1 19 2L24 7H22Q21 7 20 8L16 12 12 8Q11 7 10 7Z"/>').join('')+'<path d="M2 13L7 9H10L15 14Q16 15 17 14L22 9H25L30 13Q33 16 30 19L25 23H22L17 18Q16 17 15 18L10 23H7L2 19Q-1 16 2 13"/></svg>'
 const $=s=>document.querySelector(s),money=v=>(v/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),num=v=>(v/100).toFixed(2).replace('.',','),cents=s=>/^\d+(?:[,.]\d{1,2})?$/.test(s)?Math.round(Number(s.replace(',','.'))*100):0
+function shareOrder(id){
+ const o=orders.find(x=>x.id===id)
+ const msg=['*REINO • Pedido #'+id+'*','Olá, '+o.nome+'!',...o.items.map(i=>i.quantidade+' × '+i.produto),'','Total de '+money(o.total)+' • '+o.modo,...o.parts.map((p,i)=>(i+1)+'ª parcela • '+money(p.v)+' • '+p.d.split('-').reverse().join('/')+' • '+(p.paid?'Paga':'Em aberto')),'Saldo a pagar • '+money(o.parts.reduce((s,p)=>s+(p.paid?0:p.v),0)),'','Propósito - Excelência - Confiança'].join('\n')
+ window.open('https://wa.me/55'+o.tel.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer')
+}
 const storeName='reino-demo-v1'
 const request=async(path,{order,key,id,i,value})=>{
  const rows=JSON.parse(localStorage.getItem(storeName)||'[]')
@@ -389,7 +394,7 @@ ${o.avisos?`<small>WhatsApp · ${esc(o.avisos.whatsapp)}<br>E-mail · ${esc(o.av
 <div><h3>${icon('Wallet')}Pagamento · ${o.modo}</h3>
 ${o.parts.map((p,i)=>`<div class="bill"><div>${i+1}ª de ${o.parts.length}<small>${p.d.split('-').reverse().join('/')}</small></div><strong>${money(p.v)}</strong>${statusOf(p)}<button onclick="change(${o.id},${i},${!p.paid})">${p.paid?'Desfazer baixa':'Dar baixa'}</button></div>`).join('')}
 <div class="balance">Saldo a receber<strong>${sum(due)}</strong></div></div></div>
-<div class="ops"><button class="outline" onclick="start(orders.find(x=>x.id===${o.id}))">${icon('PencilLine')}Editar pedido</button><button onclick="change(${o.id},-1,${!o.delivered})">${icon(o.delivered?'Undo2':'Truck')}${o.delivered?'Desfazer entrega':'Marcar como entregue'}</button></div></details>`
+<div class="ops"><button class="share" onclick="shareOrder(${o.id})">${icon("Phone")}Enviar ao cliente pelo WhatsApp</button><button class="outline" onclick="start(orders.find(x=>x.id===${o.id}))">${icon('PencilLine')}Editar pedido</button><button onclick="change(${o.id},-1,${!o.delivered})">${icon(o.delivered?'Undo2':'Truck')}${o.delivered?'Desfazer entrega':'Marcar como entregue'}</button></div></details>`
 }).join('')||'<div class="empty">Nenhum pedido encontrado.</div>'
 }
 start()
