@@ -259,8 +259,9 @@ const request=async(path,{order,id,i,value})=>{
 const brTime=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
 function stamp(o){
  const t=Object.fromEntries(brTime.formatToParts(o.created).map(x=>[x.type,x.value]))
- const suffix=(Number(o.id)%1296).toString(36).padStart(2,'0').toUpperCase()
- return {code:t.day+'-'+t.hour+t.minute+'-'+suffix,date:t.day+'/'+t.month+'/'+t.year,time:t.hour+':'+t.minute+':'+t.second}
+ const labels=new Map([['Imports','IM'],['Relojoaria','RR'],['Artigos Militares','AM']])
+ const suffix=[...new Set(o.items.map(item=>labels.get(item.segmento)).filter(Boolean))].join('-')
+ return {code:t.day+'-'+t.hour+t.minute+(suffix?'-'+suffix:''),date:t.day+'/'+t.month+'/'+t.year,time:t.hour+':'+t.minute+':'+t.second}
 }
 function when(o){const t=stamp(o);return t.date+' às '+t.time+' (Brasília)'}
 async function createOrder(o){
@@ -411,7 +412,7 @@ if(edit){
  if(edit.parts.some((p,i)=>p.paid&&parts[i]?.v!==p.v)){btn.disabled=false;return fail('O valor de uma parcela paga mudou. Restaure o valor ou desfaça a baixa antes de editar.')}
  order.rev=edit.rev||0
  const updated=await request('/editar',{key,id:edit.id,order})
- if(key){orders=updated;dashboard();notice.textContent='Pedido #'+stamp(edit).code+' atualizado.'}
+ if(key){orders=updated;dashboard();notice.textContent='Pedido #'+stamp({...edit,items}).code+' atualizado.'}
  return
 }
 const id=await request('/pedido',{order})
