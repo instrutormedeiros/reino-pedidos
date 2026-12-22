@@ -219,11 +219,11 @@ summary::-webkit-details-marker{display:none}
 body:has(#qrView[open]){overflow:hidden}
 @media(max-width:700px){.admin .bar{flex-wrap:wrap;gap:0}.admin .bar h1{margin-right:auto}#showQR{width:100%;margin-bottom:14px}}
 @media(orientation:landscape) and (max-height:600px){#qrView[open]{display:grid;grid-template-columns:46% 50%;grid-template-rows:repeat(4,auto);place-items:center;align-content:center;gap:8px}#qrView img:nth-of-type(2){grid-area:1/2/5/3;width:min(46vw,88dvh)}#qrView h2{font-size:22px}}
-</style>
+#login input{font-size:16px}#login .pwfield{position:relative}#password{padding-right:90px}#togglePW{position:absolute;top:9px;right:4px;height:39px;background:transparent;color:#132444;font-size:13px;padding:8px}#warning{color:#97231b;font-size:14px}</style>
 <header><img src="logo.png" alt="REINO"><em>Propósito - Excelência - Confiança</em><button id=panel aria-label="Painel"></button></header>
 <dialog id="qrView" aria-labelledby="qrTitle"><img src="logo.png" alt="REINO"><h2 id="qrTitle">Faça seu pedido</h2><img src="qr-reino.png" alt="QR Code para o formulário de pedidos da REINO"><p>Aponte a câmera do celular para o QR Code</p><div class="qrActions"><button type="button" id="expandQR">Tela cheia</button><button type="button" onclick="qrView.close()">Fechar</button></div></dialog>
 <main id=app></main>
-<dialog id=login><form id=access style="padding:0;border:none;box-shadow:none"><h2>Painel da REINO</h2><label>E-mail administrativo<input id=email type=email autocomplete=email required></label><p id=warning role=status></p><div class=row><button type=button class=secondary onclick="login.close()">Cancelar</button><button id=enter>Receber link</button></div></form></dialog>
+<dialog id=login><form id=access style="padding:0;border:none;box-shadow:none"><h2>Painel da REINO</h2><label>E-mail administrativo<input id=email type=email autocomplete=username autocapitalize=none required></label><label for="password">Senha</label><div class="pwfield"><input type="password" id="password" autocomplete="current-password" required><button type="button" aria-controls="password" id="togglePW">Mostrar</button></div><p id=warning role=status></p><div class=row><button type=button class=secondary onclick="login.close()">Cancelar</button><button id=enter>Entrar</button></div></form></dialog>
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script><script src="segmento.js"></script><script src="icons.js?v=qr1"></script><script>
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">'+icons[k].map(([t,a])=>'<'+t+' '+Object.entries(a).map(([n,v])=>n+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'
 const pix='<svg viewBox="0 0 32 32" fill="currentColor">'+[0,90,180,270].map(a=>'<path transform="rotate('+a+' 16 16)" d="M8 7L13 2Q16 -1 19 2L24 7H22Q21 7 20 8L16 12 12 8Q11 7 10 7Z"/>').join('')+'<path d="M2 13L7 9H10L15 14Q16 15 17 14L22 9H25L30 13Q33 16 30 19L25 23H22L17 18Q16 17 15 18L10 23H7L2 19Q-1 16 2 13"/></svg>'
@@ -399,36 +399,41 @@ return receipt(id,order)
 }
 }
 const esc=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const base='https://instrutormedeiros.github.io/reino-pedidos/'
-let incoming=auth.isSignInWithEmailLink(location.href)?location.href:null
+const pwField=$('#password'),mailField=$('#email')
+$('#togglePW').onclick=()=>{
+ const show=pwField.type==='password'
+ pwField.type=show?'text':'password'
+ $('#togglePW').textContent=show?'Ocultar':'Mostrar'
+}
+login.onclose=()=>{
+ pwField.value=''
+ pwField.type='password'
+ $('#togglePW').textContent='Mostrar'
+}
 async function showLogin(){
  warning.textContent=''
  if(auth.currentUser){
  try{await openPanel();return}catch{await auth.signOut()}
  }
- email.value=localStorage.getItem('reino-login-email')||''
- warning.textContent=incoming?'Confirme seu e-mail para entrar.':'Use o e-mail autorizado da REINO. Abra o link no mesmo navegador.'
- enter.textContent=incoming?'Entrar':'Receber link'
+ mailField.value=localStorage.getItem('reino-login-email')||''
  login.showModal()
+ if(mailField.value)pwField.focus()
 }
 access.onsubmit=async a=>{
  a.preventDefault()
- const address=email.value.trim().toLowerCase()
+ const address=mailField.value.trim().toLowerCase()
  enter.disabled=true
+ enter.textContent='Entrando…'
+ warning.textContent=''
  try{
- if(incoming){
- await auth.signInWithEmailLink(address,incoming)
- incoming=null;history.replaceState(null,'',location.pathname)
+ await auth.signInWithEmailAndPassword(address,pwField.value)
+ if(!login.open){await auth.signOut();return}
  await openPanel()
- }else{
- 
- auth.languageCode='pt-BR'
- await auth.sendSignInLinkToEmail(address,{url:base,handleCodeInApp:true})
  localStorage.setItem('reino-login-email',address)
- warning.textContent='Confira sua caixa de entrada e a pasta de spam. Use apenas o link mais recente.'
- }
- }catch(e){warning.textContent=e.code==='auth/too-many-requests'?'Limite de envios atingido. Tente mais tarde.':'Não foi possível entrar. Confira o e-mail e solicite um novo link.'}
- finally{enter.disabled=false}
+ }catch(e){
+ if(auth.currentUser)await auth.signOut()
+ warning.textContent=e.code==='auth/too-many-requests'?'Muitas tentativas. Aguarde e tente novamente.':e.code==='auth/network-request-failed'||e.code==='unavailable'?'Confira sua conexão e tente novamente.':'Não foi possível entrar. Confira o e-mail e a senha.'
+ }finally{enter.disabled=false;enter.textContent='Entrar'}
 }
 function presentQR(){
  const view=$('#qrView')
@@ -491,5 +496,5 @@ ${o.parts.map((p,i)=>`<div class="bill"><div>${i+1}ª de ${o.parts.length}<small
 }
 start()
 auth.onAuthStateChanged(user=>{if(!user&&key){unsubscribe();start()}})
-if(incoming)showLogin()
+
 </script></html>
