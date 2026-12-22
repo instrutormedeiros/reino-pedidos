@@ -206,7 +206,7 @@ summary::-webkit-details-marker{display:none}
 .admin #status,.admin select{font-size:12px;padding:8px}
 .admin #search{font-size:14px}
 }
-.admin .ops{flex-wrap:wrap}.admin .ops .share{background:#126445;color:white}@media(max-width:700px){.admin .ops .share{flex-basis:100%}}</style>
+.admin .ops{flex-wrap:wrap}.admin .ops .share{background:#126445;color:white}@media(max-width:700px){.admin .ops .share{flex-basis:100%}}#reopen{display:block;background:#126445;color:white;text-align:center;padding:15px;border-radius:10px;text-decoration:none;font-weight:700}.wa-note{font-size:13px;color:#48536a;margin:15px 0 0}</style>
 <header><img src="logo.png" alt="REINO"><em>Propósito - Excelência - Confiança</em><button id=panel aria-label="Painel"></button></header>
 <main id=app></main>
 <dialog id=login><form id=access style="padding:0;border:none;box-shadow:none"><h2>Painel da REINO</h2><label>E-mail administrativo<input id=email type=email autocomplete=email required></label><p id=warning role=status></p><div class=row><button type=button class=secondary onclick="login.close()">Cancelar</button><button id=enter>Receber link</button></div></form></dialog>
@@ -245,6 +245,23 @@ const request=async(path,{order,id,i,value})=>{
  })
  }
  return rowsOf(await collection.get({source:'server'}))
+}
+function reinoLink(id,o){
+ const msg=[
+  '*REINO • Pedido #'+id+'*',
+  'Cliente: '+o.nome.trim(),'Telefone: '+o.tel,'Turma: '+o.turma.trim(),
+  '', '*Produtos*',...o.items.map(i=>i.quantidade+' × '+i.produto+' — '+i.segmento),
+  '', '*Total combinado: '+money(o.total)+'*', 'Pagamento: '+o.modo,
+  ...o.parts.map((p,i)=>(o.parts.length>1?(i+1)+'ª parcela':'Vencimento')+' • '+p.d.split('-').reverse().join('/')+' • '+money(p.v))
+ ].join('\n')
+ return 'https://wa.me/5561998300711?text='+encodeURIComponent(msg)
+}
+function receipt(id,o){
+ app.innerHTML='<h1>Pedido registrado!</h1><article><h2>Pedido #'+id+'</h2><strong>'+money(o.total)+' • '+o.modo+'</strong><p>Seu pedido já está salvo na REINO. No WhatsApp, toque em <b>Enviar</b> para compartilhar o resumo.</p><a id="reopen" rel="noreferrer">Abrir WhatsApp da REINO</a><button class="secondary cancel" onclick="start()">Novo pedido</button></article>'
+ scrollTo(0,0)
+ const link=$('#reopen')
+ link.href=reinoLink(id,o)
+ try{location.assign(link.href)}catch{}
 }
 function shareOrder(id){
  const o=orders.find(x=>x.id===id)
@@ -341,6 +358,7 @@ if(edit){
  if(edit.parts.some(p=>p.paid))dates.insertAdjacentHTML('beforebegin','<p class=paid>Já pago · '+edit.parts.map((p,i)=>p.paid?(i+1)+'ª parcela de '+money(p.v):'').filter(Boolean).join(', ')+'. Para corrigir um valor pago ou remover essa parcela, desfaça a baixa no painel primeiro.</p>')
  scrollTo(0,0)
 }
+if(!edit) $('.submit').insertAdjacentHTML('beforebegin','<p class="wa-note">Ao confirmar, seu pedido será salvo e o WhatsApp abrirá com o resumo. Toque em Enviar para encaminhá-lo à REINO.</p>')
 f.onsubmit=async a=>{
 a.preventDefault()
 let {nome,tel,turma,modo,total}=Object.fromEntries(new FormData(f));total=cents(total)
@@ -361,8 +379,8 @@ if(edit){
  if(key){orders=updated;dashboard();notice.textContent='Pedido #'+edit.id+' atualizado.'}
  return
 }
-let id=await request('/pedido',{order})
-app.innerHTML='<h1>Pedido registrado!</h1><article>Pedido nº '+id+' • '+money(total)+'<p>'+modo+' • A REINO recebeu seu pedido. Guarde o número acima.</p><button onclick="start()">Novo pedido</button></article>';scrollTo(0,0)
+const id=await request('/pedido',{order})
+return receipt(id,order)
 }catch(err){btn.disabled=false;if(err.message==='409')return fail('O pedido mudou. Saia e entre novamente no painel para atualizar.');fail('Não foi possível confirmar o pedido. Confira a conexão e os dados.')}
 }
 }
