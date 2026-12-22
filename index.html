@@ -261,7 +261,7 @@ function stamp(o){
  const t=Object.fromEntries(brTime.formatToParts(o.created).map(x=>[x.type,x.value]))
  const labels=new Map([['Imports','IM'],['Relojoaria','RR'],['Artigos Militares','AM']])
  const suffix=[...new Set(o.items.map(item=>labels.get(item.segmento)).filter(Boolean))].join('-')
- return {code:t.day+'-'+t.hour+t.minute+t.second+(suffix?'-'+suffix:''),date:t.day+'/'+t.month+'/'+t.year,time:t.hour+':'+t.minute+':'+t.second}
+ return {code:t.day+'-'+t.month+'-'+t.hour+t.minute+t.second+(suffix?'-'+suffix:''),date:t.day+'/'+t.month+'/'+t.year,time:t.hour+':'+t.minute+':'+t.second}
 }
 function when(o){const t=stamp(o);return t.date+' às '+t.time+' (Brasília)'}
 async function createOrder(o){
@@ -299,9 +299,36 @@ function receipt(id,o){
  link.href=reinoLink(id,o)
  try{location.assign(link.href)}catch{}
 }
+function customerMessage(o){
+ const first=o.nome.trim().split(/\s+/)[0]
+ const name=first.charAt(0).toLocaleUpperCase('pt-BR')+first.slice(1).toLocaleLowerCase('pt-BR')
+ const date=d=>d.split('-').reverse().join('/')
+ const today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})
+ const pending=o.parts.filter(p=>!p.paid)
+ const lines=['Olá, '+name+'! Agradecemos por escolher a REINO.','','*Resumo da sua compra*']
+ for(const i of o.items){
+  const product=i.produto.trim()
+  lines.push(i.quantidade+' × '+product.charAt(0).toLocaleUpperCase('pt-BR')+product.slice(1))
+ }
+ lines.push('')
+ if(o.parts.length===1){
+  const p=o.parts[0]
+  lines.push('*'+money(o.total)+'* via '+o.modo)
+  if(p.paid)lines.push('Pagamento confirmado. Obrigado!')
+  else if(p.d<today)lines.push('Vencimento em *'+date(p.d)+'* · Pagamento em aberto')
+  else lines.push('Vencimento em *'+date(p.d)+'*.')
+ }else{
+  lines.push('*Total de '+money(o.total)+'* em '+o.parts.length+' parcelas via PIX','','*Calendário de pagamentos*')
+  o.parts.forEach((p,i)=>lines.push((i+1)+'ª · '+date(p.d)+' · '+money(p.v)+(p.paid?' · Paga':p.d<today?' · Vencida':' · Em aberto')))
+  if(!pending.length)lines.push('','*Pagamento concluído.*')
+  else if(pending.length<o.parts.length)lines.push('','*Saldo em aberto: '+money(pending.reduce((s,p)=>s+p.v,0))+'*')
+ }
+ lines.push('','Se tiver alguma dúvida, é só responder a esta mensagem.','','*REINO*','_Propósito - Excelência - Confiança_')
+ return lines.join('\n')
+}
 function shareOrder(id){
  const o=orders.find(x=>x.id===id)
- const msg=['*REINO • Pedido #'+stamp(o).code+'*',when(o),'Olá, '+o.nome+'!',...o.items.map(i=>i.quantidade+' × '+i.produto),'','Total de '+money(o.total)+' • '+o.modo,...o.parts.map((p,i)=>(i+1)+'ª parcela • '+money(p.v)+' • '+p.d.split('-').reverse().join('/')+' • '+(p.paid?'Paga':'Em aberto')),'Saldo a pagar • '+money(o.parts.reduce((s,p)=>s+(p.paid?0:p.v),0)),'','Propósito - Excelência - Confiança'].join('\n')
+ const msg=customerMessage(o)
  window.open('https://wa.me/55'+o.tel.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer')
 }
 async function openPanel(){
@@ -494,7 +521,7 @@ const sum=ps=>money(ps.reduce((a,p)=>a+p.v,0)),ps=orders.flatMap(o=>o.parts)
 const mode=$('#status').selectedIndex,segment=$('#segment').value
 const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
 const query=norm($('#search').value)
-const rows=orders.filter(o=>(!segment||itemsOf(o).some(i=>(i.segmento||'A revisar')===segment))&&norm([o.nome,o.turma,o.tel,'#'+o.id,'#'+stamp(o).code,stamp(o).code.replaceAll('-',''),stamp(o).date,...itemsOf(o).flatMap(i=>[i.produto,i.segmento])].join(' ')).includes(query)&&[true,o.parts.some(pending),o.parts.some(late),!o.delivered,o.delivered,o.parts.some(paid),o.parts.every(paid),o.parts.some(p=>pending(p)&&p.d===today)][mode])
+const rows=orders.filter(o=>(!segment||itemsOf(o).some(i=>(i.segmento||'A revisar')===segment))&&norm([o.nome,o.turma,o.tel,'#'+o.id,'#'+stamp(o).code,stamp(o).code.replaceAll('-',''),stamp(o).code.replace(/^(..)-..-/,'$1-'),stamp(o).date,...itemsOf(o).flatMap(i=>[i.produto,i.segmento])].join(' ')).includes(query)&&[true,o.parts.some(pending),o.parts.some(late),!o.delivered,o.delivered,o.parts.some(paid),o.parts.every(paid),o.parts.some(p=>pending(p)&&p.d===today)][mode])
 $('#notice').textContent=''
 $('#summary').innerHTML=[['Coins','A receber',sum(ps.filter(pending)),1],['CircleCheck','Recebido',sum(ps.filter(paid)),5],['CalendarClock','Vencido',sum(ps.filter(late)),2],['Truck','A entregar',orders.filter(o=>!o.delivered).length,3]].map(([k,title,v,n])=>`<button class="metric" aria-pressed="${mode===n}" onclick="filterBy(${n})"><span>${icon(k)}${title}</span><strong>${v}</strong>${n===1?icon('Crown'):''}</button>`).join('')
 $('#info').textContent='Pedidos ('+rows.length+')'
