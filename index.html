@@ -261,7 +261,7 @@ function stamp(o){
  const t=Object.fromEntries(brTime.formatToParts(o.created).map(x=>[x.type,x.value]))
  const labels=new Map([['Imports','IM'],['Relojoaria','RR'],['Artigos Militares','AM']])
  const suffix=[...new Set(o.items.map(item=>labels.get(item.segmento)).filter(Boolean))].join('-')
- return {code:t.day+'-'+t.hour+t.minute+(suffix?'-'+suffix:''),date:t.day+'/'+t.month+'/'+t.year,time:t.hour+':'+t.minute+':'+t.second}
+ return {code:t.day+'-'+t.hour+t.minute+t.second+(suffix?'-'+suffix:''),date:t.day+'/'+t.month+'/'+t.year,time:t.hour+':'+t.minute+':'+t.second}
 }
 function when(o){const t=stamp(o);return t.date+' às '+t.time+' (Brasília)'}
 async function createOrder(o){
