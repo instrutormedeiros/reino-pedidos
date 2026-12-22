@@ -1,6 +1,6 @@
 function segmentoDe(produto){
  const s=produto.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
- if(/\b(smart ?watch(es)?|apple watch|galaxy watch|carregador(es)?|fones?|tasers?|power ?banks?|airpods?)\b/.test(s))return 'Imports'
+ if(/\b(smart|smart ?watch(es)?|apple watch|galaxy watch|carregador(es)?|fones?|tasers?|power ?banks?|airpods?)\b/.test(s))return 'Imports'
  const rules=[
  ['Relojoaria',/\b(relojoaria|relogios?|roleks|rolequis|rolexs|omegga|cassio|g ?chock|tag ?hoyer|casio|g[ -]?shock|hublot|rolex|omega|tag ?heuer|cartier|tissot|richard mill[e]?r?|audemars|orient|seiko|invicta|citizen)\b/],
  ['Artigos Militares',/\b(militar(es)?|coturnos?|tatic[ao]s?|gandola|farda(mento)?|camuflad[oa]|cantil|ripstop|buff|lanterna de cabeca|joelheira|cotoveleira|saco de dormir|kit (termico|alimentacao|acampamento)|mosquetao|balaclava|gorro de selva|acampamento|repelente|toalha de microfibra|protetor solar|lenco umedecido)\b/],
